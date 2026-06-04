@@ -1,0 +1,498 @@
+/* ==========================================================================
+   ArcadeHub - Game Specific Styling System
+   ========================================================================== */
+
+/* Dice Roll Animation Frames */
+@keyframes dice-roll-shake {
+  0% { transform: scale(1) rotate(0deg); }
+  15% { transform: scale(0.9) rotate(-15deg) translateY(-5px); }
+  30% { transform: scale(1.1) rotate(15deg) translateY(5px); }
+  45% { transform: scale(0.95) rotate(-10deg) translateX(-5px); }
+  60% { transform: scale(1.05) rotate(10deg) translateX(5px); }
+  75% { transform: scale(0.98) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes token-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.05); }
+}
+
+@keyframes highlight-glow {
+  0%, 100% { box-shadow: inset 0 0 10px rgba(168, 85, 247, 0.4); }
+  50% { box-shadow: inset 0 0 20px rgba(168, 85, 247, 0.8), 0 0 10px rgba(168, 85, 247, 0.4); }
+}
+
+@keyframes cell-draw {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ==========================================================================
+   1. Interactive 3D Dice System
+   ========================================================================== */
+.dice-wrapper {
+  perspective: 600px;
+  width: 100px;
+  height: 100px;
+  margin: 20px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dice-three-d {
+  width: 60px;
+  height: 60px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s ease-out;
+  cursor: pointer;
+}
+
+.dice-three-d.rolling {
+  animation: dice-roll-shake 0.8s ease-in-out;
+}
+
+.face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, hsl(0,0%,100%), hsl(240, 10%, 93%));
+  border: 2px solid hsl(240, 10%, 85%);
+  border-radius: 12px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: hsl(265, 85%, 25%);
+  user-select: none;
+}
+
+/* Fallback for simple display, we represent faces with standard dot styling in JS,
+   or simple centered numerical values formatted beautifully. */
+html[data-theme="dark"] .face {
+  background: linear-gradient(135deg, hsl(260, 15%, 20%), hsl(260, 15%, 15%));
+  border-color: hsla(260, 10%, 90%, 0.15);
+  color: hsl(0, 0%, 100%);
+  box-shadow: inset 0 0 10px rgba(255,255,255,0.05), 0 4px 10px rgba(0,0,0,0.3);
+}
+
+/* ==========================================================================
+   2. Snake & Ladder Board Grid
+   ========================================================================== */
+.snake-ladder-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--glass-border);
+  position: relative;
+}
+
+.sl-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px;
+  font-size: clamp(9px, 1.5vw, 12px);
+  font-weight: 700;
+  position: relative;
+  transition: background var(--transition-fast);
+}
+
+/* Light / Dark Cell Gradients */
+.sl-cell-even {
+  background: hsla(260, 10%, 50%, 0.04);
+}
+
+.sl-cell-odd {
+  background: hsla(260, 10%, 50%, 0.08);
+}
+
+html[data-theme="light"] .sl-cell-even {
+  background: hsl(240, 10%, 96%);
+}
+html[data-theme="light"] .sl-cell-odd {
+  background: hsl(240, 10%, 92%);
+}
+
+.sl-cell-number {
+  opacity: 0.45;
+  color: var(--text-primary);
+}
+
+/* Vector Canvas Layer for Drawing Snakes & Ladders */
+.sl-vector-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Game Token Elements */
+.token-slot-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 2px;
+}
+
+.game-token {
+  width: clamp(10px, 2vw, 18px);
+  height: clamp(10px, 2vw, 18px);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3), inset 0 1px 3px rgba(255,255,255,0.4);
+  position: relative;
+  z-index: 20;
+  transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  border: 1px solid rgba(0,0,0,0.25);
+}
+
+.game-token.moving {
+  transform: scale(1.4) translateY(-10px);
+  z-index: 50;
+}
+
+/* ==========================================================================
+   3. Tic Tac Toe Grid
+   ========================================================================== */
+.tictactoe-grid-ui {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  gap: clamp(6px, 1.5vw, 12px);
+  background: transparent;
+}
+
+.tictactoe-cell {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--glass-shadow);
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  aspect-ratio: 1;
+}
+
+.tictactoe-cell:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--accent-purple);
+  transform: translateY(-2px);
+}
+
+.tictactoe-cell:active {
+  transform: translateY(0);
+}
+
+.tictactoe-cell.winning {
+  animation: highlight-glow 1.5s infinite ease-in-out;
+  border-color: var(--accent-purple);
+  background: hsla(265, 85%, 64%, 0.1);
+}
+
+/* X and O Symbols */
+.ttt-symbol {
+  width: 60%;
+  height: 60%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: cell-draw 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.symbol-x {
+  color: var(--accent-blue);
+  filter: drop-shadow(0 0 6px var(--accent-blue));
+}
+
+.symbol-o {
+  color: var(--accent-ruby);
+  filter: drop-shadow(0 0 6px var(--accent-ruby));
+}
+
+/* ==========================================================================
+   4. Chessboard Layout (8x8)
+   ========================================================================== */
+.chessboard-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--glass-border);
+  aspect-ratio: 1;
+}
+
+.chess-square {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Color patterns for chess tiles */
+.chess-square.light-square {
+  background-color: hsl(40, 30%, 88%);
+}
+
+.chess-square.dark-square {
+  background-color: hsl(210, 16%, 35%);
+}
+
+html[data-theme="dark"] .chess-square.light-square {
+  background-color: hsl(260, 10%, 25%);
+}
+
+html[data-theme="dark"] .chess-square.dark-square {
+  background-color: hsl(260, 16%, 12%);
+}
+
+/* Visual Highlighting States */
+.chess-square.selected-piece {
+  background-color: hsla(265, 85%, 64%, 0.35) !important;
+}
+
+/* Circle marker for empty legal moves */
+.chess-legal-dot {
+  width: clamp(8px, 1.5vw, 16px);
+  height: clamp(8px, 1.5vw, 16px);
+  background-color: hsla(265, 85%, 64%, 0.45);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Border outline for legal move capture squares */
+.chess-square.legal-capture::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  border: 3px solid hsla(350, 75%, 55%, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* In Check Checkmate highlight */
+.chess-square.in-check {
+  background-color: hsla(350, 75%, 55%, 0.4) !important;
+}
+
+/* Chess Piece Icons styles */
+.chess-piece {
+  font-size: clamp(24px, 4.5vw, 44px);
+  font-weight: normal;
+  line-height: 1;
+  cursor: grab;
+  z-index: 5;
+  transition: transform var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.chess-piece:active {
+  cursor: grabbing;
+}
+
+.chess-piece.white-piece {
+  color: hsl(0, 0%, 98%);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)) drop-shadow(0 0 1px rgba(0,0,0,0.8));
+}
+
+.chess-piece.black-piece {
+  color: hsl(260, 30%, 15%);
+  filter: drop-shadow(0 2px 3px rgba(255,255,255,0.15)) drop-shadow(0 0 1px rgba(0,0,0,0.9));
+}
+
+html[data-theme="light"] .chess-piece.black-piece {
+  color: hsl(0, 0%, 10%);
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+}
+
+/* ==========================================================================
+   5. Ludo Board Layout Grid
+   ========================================================================== */
+.ludo-grid {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  grid-template-rows: repeat(15, 1fr);
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--glass-border);
+  background: var(--glass-bg);
+  aspect-ratio: 1;
+}
+
+/* Base Quadrant styling (Ludo Base Box) */
+.ludo-base {
+  grid-column: span 6;
+  grid-row: span 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  position: relative;
+}
+
+.ludo-base-inner {
+  width: 70%;
+  height: 70%;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: clamp(4px, 1vw, 10px);
+  padding: clamp(6px, 1.2vw, 12px);
+  box-shadow: inset 0 3px 6px rgba(0,0,0,0.15);
+}
+
+.ludo-token-home {
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  aspect-ratio: 1;
+}
+
+/* Track cell styling */
+.ludo-cell {
+  border: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  position: relative;
+}
+
+/* Multi-colored properties for Ludo base and homes */
+.ludo-red-theme { background-color: var(--accent-ruby); }
+.ludo-green-theme { background-color: var(--accent-emerald); }
+.ludo-yellow-theme { background-color: var(--accent-gold); }
+.ludo-blue-theme { background-color: var(--accent-blue); }
+
+.ludo-cell.red-path { background-color: hsla(350, 75%, 55%, 0.8); }
+.ludo-cell.green-path { background-color: hsla(150, 75%, 45%, 0.8); }
+.ludo-cell.yellow-path { background-color: hsla(42, 95%, 50%, 0.8); }
+.ludo-cell.blue-path { background-color: hsla(200, 85%, 55%, 0.8); }
+
+/* Center home quadrant triangle container */
+.ludo-center-home {
+  grid-column: span 3;
+  grid-row: span 3;
+  position: relative;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+}
+
+.ludo-triangle {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+.ludo-triangle-left {
+  top: 0; left: 0; bottom: 0;
+  border-width: 50% 0 50% 50%;
+  border-color: transparent transparent transparent var(--accent-ruby);
+}
+
+/* Ludo Token Styles */
+.ludo-token {
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  border: 2px solid hsl(0, 0%, 100%);
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.4);
+  position: relative;
+  z-index: 10;
+  transition: transform 0.2s;
+}
+
+.ludo-token:hover {
+  transform: scale(1.15);
+}
+
+.ludo-token.bouncing {
+  animation: token-bounce 0.8s infinite ease-in-out;
+  box-shadow: 0 0 10px 2px var(--accent-purple), 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.captured-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 32px;
+  padding: 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border);
+}
+
+/* ==========================================================================
+   Micro Layout Adjustments for smaller game panels
+   ========================================================================== */
+.scoreboard-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.mini-score-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border);
+}
+
+.mini-score-name {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.mini-score-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+}

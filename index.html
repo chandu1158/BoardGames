@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArcadeHub - Responsive Multiplayer Board Games</title>
+  <meta name="description" content="Play Ludo, Chess, Tic Tac Toe, and Snake & Ladder locally with friends in a sleek, glassmorphic gaming dashboard.">
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Global & Game Stylesheets -->
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/games.css">
+</head>
+<body>
+
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Component -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 12L10 16L18 8"/>
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+          </svg>
+          <span class="logo-text">Arcade<span>Hub</span></span>
+        </div>
+        <button class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Toggle Sidebar">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="8" x2="6" y2="18"></line>
+            <line x1="6" y1="8" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- User Profile Summary (LocalStorage synced) -->
+      <div class="user-card">
+        <div class="user-avatar-wrapper">
+          <div class="user-avatar" id="global-user-avatar">🏆</div>
+        </div>
+        <div class="user-info">
+          <h3 id="global-user-name">Guest Player</h3>
+          <span class="user-rank">Novice Gamer</span>
+        </div>
+      </div>
+
+      <!-- Sidebar Navigation -->
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" id="nav-dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <div class="nav-section-title">Games Lobby</div>
+
+        <button class="nav-item" data-view="game-snake-ladder" id="nav-snake-ladder">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8.3 10a3.5 3.5 0 0 1 5.4 0l3.6 3.6a3.5 3.5 0 0 0 5.4 0"/>
+            <path d="M1.3 10a3.5 3.5 0 0 1 5.4 0l3.6 3.6a3.5 3.5 0 0 0 5.4 0"/>
+            <circle cx="21" cy="8" r="1"/>
+          </svg>
+          <span>Snake & Ladder</span>
+        </button>
+
+        <button class="nav-item" data-view="game-ludo" id="nav-ludo">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="8" height="8" rx="1"/>
+            <rect x="13" y="3" width="8" height="8" rx="1"/>
+            <rect x="3" y="13" width="8" height="8" rx="1"/>
+            <rect x="13" y="13" width="8" height="8" rx="1"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span>Ludo Arena</span>
+        </button>
+
+        <button class="nav-item" data-view="game-tictactoe" id="nav-tictactoe">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="9" y1="3" x2="9" y2="21"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="3" y1="15" x2="21" y2="15"/>
+          </svg>
+          <span>Tic Tac Toe</span>
+        </button>
+
+        <button class="nav-item" data-view="game-chess" id="nav-chess">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5v-2h14v2zM17 16H7v-2h10v2zM12 5V3M10 3h4M12 5a3 3 0 0 0-3 3v4h6V8a3 3 0 0 0-3-3z"/>
+          </svg>
+          <span>Classic Chess</span>
+        </button>
+
+        <button class="nav-item" data-view="scoreboard" id="nav-scoreboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34"/>
+            <path d="M12 2a4 4 0 0 1 4 4v7H8V6a4 4 0 0 1 4-4z"/>
+          </svg>
+          <span>Leaderboard</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer Settings -->
+      <div class="sidebar-settings">
+        <div class="setting-item">
+          <span>Dark Mode</span>
+          <label class="switch-toggle" aria-label="Toggle Theme">
+            <input type="checkbox" id="theme-toggle-cb" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <span>Audio FX</span>
+          <label class="switch-toggle" aria-label="Toggle Sound Effects">
+            <input type="checkbox" id="sound-toggle-cb" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <button class="btn btn-reset-all" id="btn-reset-data">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          Reset Stats
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <main class="main-content">
+      
+      <!-- Top Utility Header -->
+      <header class="app-header">
+        <button class="mobile-menu-btn" id="mobile-menu-trigger" aria-label="Open Navigation">
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="header-welcome">
+          <h1>Gaming Dashboard</h1>
+          <p id="current-date">Monday, May 25, 2026</p>
+        </div>
+        
+        <!-- Score quick glance -->
+        <div class="header-quick-stats">
+          <div class="quick-stat-pill">
+            <span class="stat-icon">🎲</span>
+            <div class="stat-details">
+              <span class="stat-val" id="header-games-played">0</span>
+              <span class="stat-lbl">Played</span>
+            </div>
+          </div>
+          <div class="quick-stat-pill">
+            <span class="stat-icon">🔥</span>
+            <div class="stat-details">
+              <span class="stat-val" id="header-win-streak">0</span>
+              <span class="stat-lbl">Streak</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="view-viewport">
+        
+        <!-- 1. DASHBOARD VIEW -->
+        <section class="view-panel active" id="view-dashboard">
+          
+          <!-- Hero Banner Showcase -->
+          <div class="dashboard-hero">
+            <div class="hero-content">
+              <span class="hero-badge">Multiplayer Hub</span>
+              <h2>Challenge Friends Locally!</h2>
+              <p>Gather your family, configure your players, and enjoy our polished editions of tabletop classics. No downloads, zero latency, maximum retro arcade fun.</p>
+              <button class="btn btn-primary" id="hero-action-btn">
+                <span>Play Quick Match</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </button>
+            </div>
+            <div class="hero-decoration">
+              <div class="floating-cube cube-1">🎲</div>
+              <div class="floating-cube cube-2">♟️</div>
+              <div class="floating-cube cube-3">⭕</div>
+            </div>
+          </div>
+
+          <!-- Game Selection Title -->
+          <div class="section-header">
+            <h2>Select Your Arena</h2>
+            <p>Pick a game to customize players and launch the board</p>
+          </div>
+
+          <!-- Interactive Grid of Game Cards -->
+          <div class="games-grid">
+            
+            <!-- Game Card: Snake & Ladder -->
+            <div class="game-card card-snake-ladder" data-game="snake-ladder">
+              <div class="card-glow"></div>
+              <div class="card-icon-wrapper">🐍</div>
+              <div class="card-details">
+                <h3>Snake & Ladder</h3>
+                <p>Roll dice, ascend magical ladders, and escape venomous snake drops.</p>
+                <div class="card-meta">
+                  <span class="meta-item">👥 2-4 Players</span>
+                  <span class="meta-item">⏱️ Fast-paced</span>
+                </div>
+              </div>
+              <div class="card-action">
+                <span class="action-text">Join Arena</span>
+                <svg class="action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Game Card: Ludo -->
+            <div class="game-card card-ludo" data-game="ludo">
+              <div class="card-glow"></div>
+              <div class="card-icon-wrapper">👑</div>
+              <div class="card-details">
+                <h3>Ludo Arena</h3>
+                <p>Lead your four tokens to the home pocket while knocking out rival tokens.</p>
+                <div class="card-meta">
+                  <span class="meta-item">👥 2-4 Players</span>
+                  <span class="meta-item">⏱️ Classic Board</span>
+                </div>
+              </div>
+              <div class="card-action">
+                <span class="action-text">Join Arena</span>
+                <svg class="action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Game Card: Tic Tac Toe -->
+            <div class="game-card card-tictactoe" data-game="tictactoe">
+              <div class="card-glow"></div>
+              <div class="card-icon-wrapper">❌</div>
+              <div class="card-details">
+                <h3>Tic Tac Toe</h3>
+                <p>A pure clash of logic. Place three consecutive marks to claim victory.</p>
+                <div class="card-meta">
+                  <span class="meta-item">👥 2 Players</span>
+                  <span class="meta-item">⏱️ Quick Round</span>
+                </div>
+              </div>
+              <div class="card-action">
+                <span class="action-text">Join Arena</span>
+                <svg class="action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Game Card: Chess -->
+            <div class="game-card card-chess" data-game="chess">
+              <div class="card-glow"></div>
+              <div class="card-icon-wrapper">♟️</div>
+              <div class="card-details">
+                <h3>Classic Chess</h3>
+                <p>Deploy strategies, control the center, and checkmate the enemy King.</p>
+                <div class="card-meta">
+                  <span class="meta-item">👥 2 Players</span>
+                  <span class="meta-item">⏱️ Pure Strategy</span>
+                </div>
+              </div>
+              <div class="card-action">
+                <span class="action-text">Join Arena</span>
+                <svg class="action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Stat Panel on Dashboard -->
+          <div class="dashboard-stats-grid">
+            <div class="glass-panel main-leaderboard">
+              <div class="panel-header">
+                <h3>Top Competitors</h3>
+                <button class="btn btn-sm btn-link" data-view-btn="scoreboard">Full View</button>
+              </div>
+              <div class="leaderboard-table-wrapper">
+                <table class="scoreboard-table" id="dashboard-leaderboard-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Player Name</th>
+                      <th>Wins</th>
+                      <th>Streak</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Populated dynamically via JS -->
+                    <tr class="empty-row"><td colspan="4">No players registered yet!</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="glass-panel recent-history">
+              <div class="panel-header">
+                <h3>Recent Battle History</h3>
+              </div>
+              <div class="history-list" id="dashboard-history-list">
+                <!-- Populated dynamically via JS -->
+                <div class="empty-history">No matches logged in this session.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. GAME CONTAINER: SNAKE & LADDER -->
+        <section class="view-panel" id="view-game-snake-ladder">
+          <div class="game-view-header">
+            <button class="btn btn-sm btn-secondary btn-back-home">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              <span>Back Lobby</span>
+            </button>
+            <div class="game-title-info">
+              <h2>Snake & Ladder Arena</h2>
+              <span class="game-subtitle">Climb to victory!</span>
+            </div>
+            <button class="btn btn-sm btn-danger btn-reset-game" data-game="snake-ladder">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+              <span>Restart</span>
+            </button>
+          </div>
+
+          <div class="game-layout">
+            <!-- Left Panel: The board -->
+            <div class="game-board-container">
+              <div class="board-wrapper" id="snake-ladder-board-wrapper">
+                <!-- Board generated dynamically via JS (canvas/grid) -->
+                <div class="game-loading-placeholder">Initializing Magical Grid...</div>
+              </div>
+            </div>
+
+            <!-- Right Panel: Controls & Scoreboard -->
+            <div class="game-controls-container">
+              
+              <!-- Player Status / Turns -->
+              <div class="glass-panel status-card">
+                <h3>Match Live Status</h3>
+                <div class="current-turn-indicator" id="sl-turn-indicator">
+                  <span class="turn-dot"></span>
+                  <span class="turn-text">Loading game...</span>
+                </div>
+                <div class="players-turn-list" id="sl-players-list">
+                  <!-- Synced players list -->
+                </div>
+              </div>
+
+              <!-- Action Controls -->
+              <div class="glass-panel interactive-controls">
+                <h3>Roll Dice Arena</h3>
+                <div class="dice-wrapper">
+                  <div class="dice-three-d" id="sl-dice-element">
+                    <!-- Standard 6 dice faces (rendered dynamically or using standard SVG/3D style) -->
+                    <div class="face front">1</div>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-lg btn-block" id="sl-dice-roll-btn" disabled>
+                  <span>Roll Dice!</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. GAME CONTAINER: LUDO -->
+        <section class="view-panel" id="view-game-ludo">
+          <div class="game-view-header">
+            <button class="btn btn-sm btn-secondary btn-back-home">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              <span>Back Lobby</span>
+            </button>
+            <div class="game-title-info">
+              <h2>Ludo Arena</h2>
+              <span class="game-subtitle">Token Conquest</span>
+            </div>
+            <button class="btn btn-sm btn-danger btn-reset-game" data-game="ludo">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+              <span>Restart</span>
+            </button>
+          </div>
+
+          <div class="game-layout">
+            <!-- Left Panel: Ludo board -->
+            <div class="game-board-container">
+              <div class="board-wrapper" id="ludo-board-wrapper">
+                <!-- Generating Ludo grid layout (15x15 slots) dynamically via JavaScript -->
+                <div class="game-loading-placeholder">Assembling Ludo Quadrants...</div>
+              </div>
+            </div>
+
+            <!-- Right Panel: Turn stats & dice -->
+            <div class="game-controls-container">
+              <div class="glass-panel status-card">
+                <h3>Battle Status</h3>
+                <div class="current-turn-indicator" id="ludo-turn-indicator">
+                  <span class="turn-dot"></span>
+                  <span class="turn-text">Setup players...</span>
+                </div>
+                <div class="players-turn-list" id="ludo-players-list">
+                  <!-- Synced Ludo players -->
+                </div>
+              </div>
+
+              <div class="glass-panel interactive-controls">
+                <h3>Roll Dice</h3>
+                <div class="ludo-dice-row">
+                  <div class="dice-wrapper">
+                    <div class="dice-three-d" id="ludo-dice-element">
+                      <div class="face front">1</div>
+                    </div>
+                  </div>
+                  <div class="dice-instruction" id="ludo-instruction-text">Roll to start your journey!</div>
+                </div>
+                <button class="btn btn-primary btn-lg btn-block" id="ludo-dice-roll-btn" disabled>
+                  <span>Roll Ludo Dice!</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. GAME CONTAINER: TIC TAC TOE -->
+        <section class="view-panel" id="view-game-tictactoe">
+          <div class="game-view-header">
+            <button class="btn btn-sm btn-secondary btn-back-home">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              <span>Back Lobby</span>
+            </button>
+            <div class="game-title-info">
+              <h2>Tic Tac Toe Arena</h2>
+              <span class="game-subtitle">Clash of 3s</span>
+            </div>
+            <button class="btn btn-sm btn-danger btn-reset-game" data-game="tictactoe">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+              <span>Restart</span>
+            </button>
+          </div>
+
+          <div class="game-layout">
+            <!-- Tic Tac Toe board -->
+            <div class="game-board-container">
+              <div class="board-wrapper" id="tictactoe-board-wrapper">
+                <!-- Generating TicTacToe grid via HTML elements -->
+                <div class="tictactoe-grid-ui" id="tictactoe-grid">
+                  <div class="tictactoe-cell" data-index="0"></div>
+                  <div class="tictactoe-cell" data-index="1"></div>
+                  <div class="tictactoe-cell" data-index="2"></div>
+                  <div class="tictactoe-cell" data-index="3"></div>
+                  <div class="tictactoe-cell" data-index="4"></div>
+                  <div class="tictactoe-cell" data-index="5"></div>
+                  <div class="tictactoe-cell" data-index="6"></div>
+                  <div class="tictactoe-cell" data-index="7"></div>
+                  <div class="tictactoe-cell" data-index="8"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats/Turns panel -->
+            <div class="game-controls-container">
+              <div class="glass-panel status-card">
+                <h3>Grid Analytics</h3>
+                <div class="current-turn-indicator" id="ttt-turn-indicator">
+                  <span class="turn-dot"></span>
+                  <span class="turn-text">Let's clash!</span>
+                </div>
+                <div class="players-turn-list" id="ttt-players-list">
+                  <!-- Matchup -->
+                </div>
+              </div>
+
+              <div class="glass-panel stats-display-panel">
+                <h3>Round Score</h3>
+                <div class="scoreboard-mini-grid">
+                  <div class="mini-score-card label-p1">
+                    <span class="mini-score-name" id="ttt-p1-label">Player 1</span>
+                    <span class="mini-score-val" id="ttt-p1-score">0</span>
+                  </div>
+                  <div class="mini-score-card label-draw">
+                    <span class="mini-score-name">Draws</span>
+                    <span class="mini-score-val" id="ttt-draw-score">0</span>
+                  </div>
+                  <div class="mini-score-card label-p2">
+                    <span class="mini-score-name" id="ttt-p2-label">Player 2</span>
+                    <span class="mini-score-val" id="ttt-p2-score">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. GAME CONTAINER: CHESS -->
+        <section class="view-panel" id="view-game-chess">
+          <div class="game-view-header">
+            <button class="btn btn-sm btn-secondary btn-back-home">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              <span>Back Lobby</span>
+            </button>
+            <div class="game-title-info">
+              <h2>Classic Chess</h2>
+              <span class="game-subtitle">Grandmaster Strategist</span>
+            </div>
+            <button class="btn btn-sm btn-danger btn-reset-game" data-game="chess">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+              <span>Restart</span>
+            </button>
+          </div>
+
+          <div class="game-layout">
+            <!-- Chessboard (8x8 cells) -->
+            <div class="game-board-container">
+              <div class="board-wrapper" id="chess-board-wrapper">
+                <!-- Generating Chess grid dynamically via JS -->
+                <div class="game-loading-placeholder">Aligning Chessboard Grid...</div>
+              </div>
+            </div>
+
+            <!-- Chess status pane -->
+            <div class="game-controls-container">
+              <div class="glass-panel status-card">
+                <h3>Tactical Status</h3>
+                <div class="current-turn-indicator" id="chess-turn-indicator">
+                  <span class="turn-dot"></span>
+                  <span class="turn-text">Pawn to E4!</span>
+                </div>
+                <div class="players-turn-list" id="chess-players-list">
+                  <!-- Match players details -->
+                </div>
+              </div>
+
+              <!-- Chess Countdown Timers -->
+              <div class="glass-panel chess-clocks-card">
+                <h3>Chess Clocks</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                  <div class="mini-score-card" id="chess-timer-w-card" style="padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); text-align: center;">
+                    <span class="mini-score-name" style="font-size: 10px;">White Time</span>
+                    <span class="mini-score-val" id="chess-timer-w" style="font-size: 18px; font-weight: 800; color: var(--text-primary);">05:00</span>
+                  </div>
+                  <div class="mini-score-card" id="chess-timer-b-card" style="padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); text-align: center;">
+                    <span class="mini-score-name" style="font-size: 10px;">Black Time</span>
+                    <span class="mini-score-val" id="chess-timer-b" style="font-size: 18px; font-weight: 800; color: var(--text-primary);">05:00</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Match Chess Moves Log -->
+              <div class="glass-panel chess-moves-card">
+                <h3>Match Moves Log</h3>
+                <div class="moves-log-list" id="chess-moves-list" style="height: 110px; overflow-y: auto; font-family: var(--font-heading); font-size: 12px; color: var(--text-secondary); line-height: 1.6; padding: 10px; background: rgba(0,0,0,0.15); border-radius: 8px; border: 1px solid var(--glass-border);">
+                  <div style="font-style: italic;">No moves recorded yet.</div>
+                </div>
+              </div>
+
+              <!-- Captured pieces showcase -->
+              <div class="glass-panel captured-pieces-card">
+                <h3>Captured Power</h3>
+                <div class="captured-area" style="display: flex; flex-direction: column; gap: 8px;">
+                  <div class="captured-row" style="display: flex; align-items: center; justify-content: space-between;">
+                    <span class="captured-label" style="font-size: 11px; color: var(--text-secondary);">White losses:</span>
+                    <div class="captured-box" id="chess-captured-white" style="flex-grow: 1; margin-left: 10px;"></div>
+                  </div>
+                  <div class="captured-row" style="display: flex; align-items: center; justify-content: space-between;">
+                    <span class="captured-label" style="font-size: 11px; color: var(--text-secondary);">Black losses:</span>
+                    <div class="captured-box" id="chess-captured-black" style="flex-grow: 1; margin-left: 10px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. SCOREBOARD VIEW -->
+        <section class="view-panel" id="view-scoreboard">
+          <div class="section-header">
+            <h2>Grand Hall of Fame</h2>
+            <p>Leaderboard records accumulated across all boards played in this browser.</p>
+          </div>
+
+          <div class="scoreboard-extended-grid">
+            <div class="glass-panel ranking-block">
+              <div class="panel-header">
+                <h3>Universal Player Ranks</h3>
+                <button class="btn btn-sm btn-secondary" id="btn-clear-stats-full">Purge History</button>
+              </div>
+              <div class="table-container">
+                <table class="scoreboard-table" id="full-leaderboard-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Avatar</th>
+                      <th>Player Name</th>
+                      <th>Total Wins</th>
+                      <th>Streak</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="empty-row"><td colspan="5">Play games to populate ranks!</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <div class="glass-panel full-history-block">
+              <div class="panel-header">
+                <h3>Complete Historical Log</h3>
+              </div>
+              <div class="history-list-full" id="full-history-list">
+                <div class="empty-history">No battle history stored yet.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- PLAYER CONFIGURATION MODAL -->
+  <div class="modal-backdrop" id="player-setup-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 id="modal-game-title">Game Registration</h2>
+        <button class="modal-close-btn" id="modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        
+        <!-- Step 1: Select Player Count -->
+        <div class="setup-group" id="setup-player-count-container">
+          <label class="input-label">Select Number of Competitors</label>
+          <div class="player-count-options">
+            <button class="btn-count-opt active" data-count="2">2 Players</button>
+            <button class="btn-count-opt" data-count="3" id="btn-count-3">3 Players</button>
+            <button class="btn-count-opt" data-count="4" id="btn-count-4">4 Players</button>
+          </div>
+          
+          <!-- Bot Toggle settings -->
+          <div class="setting-item" style="margin-top: 16px; padding: 4px 0; display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 13px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em;">Play vs Computer Bot</span>
+            <label class="switch-toggle" aria-label="Play vs Computer">
+              <input type="checkbox" id="bot-toggle-cb">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="setup-group" id="bot-difficulty-container" style="display: none; margin-top: 12px; margin-bottom: 0;">
+            <label class="input-label" style="margin-bottom: 6px;">Bot Difficulty</label>
+            <select class="player-name-input" id="bot-difficulty-sel" style="width: 100%; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-primary); padding: 10px;">
+              <option value="lower">Casual CPU (Easy)</option>
+              <option value="intermediate" selected>Strategic CPU (Medium)</option>
+              <option value="high">Master CPU (Hard)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step 2: Input Player Details -->
+        <div class="setup-group">
+          <label class="input-label">Configure Player Names & Colors</label>
+          <div class="players-inputs-container" id="players-forms-wrapper">
+            
+            <!-- Dynamic Player Forms will be generated in app.js: -->
+            <!-- E.g., Player 1 Form, Player 2 Form etc. -->
+
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+        <button class="btn btn-primary" id="modal-start-btn">
+          <span>Enter Battleground</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Scripts -->
+  <script src="js/games/snake-ladder.js"></script>
+  <script src="js/games/ludo.js"></script>
+  <script src="js/games/tictactoe.js"></script>
+  <script src="js/games/chess.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
